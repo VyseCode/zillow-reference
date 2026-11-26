@@ -1,5 +1,6 @@
 import { Types } from "mongoose";
 import { z } from "zod";
+import type { SearchFilters } from "@/lib/types";
 
 export const objectIdSchema = z
   .string()
@@ -163,3 +164,13 @@ export const savedSearchCreateSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
   filters: propertyFilterSchema.default({}),
 });
+
+export function filtersToQueryString(filters: SearchFilters) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+  return params.toString();
+}

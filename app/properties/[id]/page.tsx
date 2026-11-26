@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Types } from "mongoose";
 import { Gallery } from "@/components/Gallery";
 import { InquiryForm } from "@/components/InquiryForm";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { getSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { getPropertyById } from "@/lib/queries";
@@ -119,9 +120,22 @@ export default async function PropertyDetailPage({
             <p className="mt-1 text-sm text-[#5b6b7b]">
               {property.beds} beds · {property.baths} baths · {property.sqft.toLocaleString()} sqft
             </p>
-            <p className="mt-1 text-xs text-[#5b6b7b]">
-              {property.viewsCount} views · {property.favoritedByMe ? "Saved to favorites" : "Not saved yet"}
-            </p>
+            <p className="mt-1 text-xs text-[#5b6b7b]">{property.viewsCount} views</p>
+            <div className="mt-4">
+              {session ? (
+                <FavoriteButton
+                  propertyId={property.id}
+                  initialFavorited={property.favoritedByMe}
+                />
+              ) : (
+                <Link
+                  href="/login"
+                  className="block rounded-full border border-[#cbd5e1] px-5 py-2.5 text-center text-sm font-semibold text-[#12334a] hover:bg-[#f5f7fa]"
+                >
+                  Sign in to save this home
+                </Link>
+              )}
+            </div>
             <div className="mt-4 border-t border-[#e2e8f0] pt-4">
               <p className="text-xs uppercase tracking-wide text-[#5b6b7b]">Listed by</p>
               <Link
