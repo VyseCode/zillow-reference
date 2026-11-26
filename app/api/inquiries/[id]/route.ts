@@ -56,6 +56,9 @@ export async function PATCH(request: Request, context: Context) {
     if (isBuyer && !isAgent && body.reply !== undefined) {
       return fail("Only the agent can reply to an inquiry", 403);
     }
+    if (isBuyer && !isAgent && body.status === "replied") {
+      return fail("Only the agent can mark an inquiry as replied", 403);
+    }
 
     const $set: Record<string, unknown> = {};
     if (body.reply !== undefined) {
