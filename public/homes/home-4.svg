@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#ccfbf1"/>
+  <rect y="360" width="800" height="140" fill="#99f6e4"/>
+  <polygon points="150,250 400,90 650,250" fill="#134e4a"/>
+  <rect x="190" y="250" width="420" height="190" fill="#f0fdfa"/>
+  <rect x="360" y="320" width="90" height="120" fill="#0f766e"/>
+  <rect x="230" y="300" width="90" height="80" fill="#99f6e4"/>
+  <rect x="480" y="300" width="90" height="80" fill="#99f6e4"/>
+  <text x="400" y="470" font-family="Arial, sans-serif" font-size="22" fill="#042f2e" text-anchor="middle">HOME 4</text>
+</svg>
