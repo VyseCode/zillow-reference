@@ -27,7 +27,7 @@ const validRange = (value: { minPrice?: number; maxPrice?: number }) =>
   value.maxPrice === undefined ||
   value.minPrice <= value.maxPrice;
 
-export const propertyFilterSchema = propertyFilterObject.refine(validRange, {
+export const propertyFilterSchema = propertyFilterObject.refine(validRange, { message: "Minimum price cannot exceed maximum price",
   path: ["minPrice"],
 });
 
@@ -36,7 +36,7 @@ export const propertyQuerySchema = propertyFilterObject
     page: z.coerce.number().int().min(1).max(10000).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(12),
   })
-  .refine(validRange, { path: ["minPrice"] });
+  .refine(validRange, { message: "Minimum price cannot exceed maximum price", path: ["minPrice"] });
 
 const QUERY_KEYS = [
   "city",

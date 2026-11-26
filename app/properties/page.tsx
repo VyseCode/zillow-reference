@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ZodError } from "zod";
 import { EmptyState } from "@/components/EmptyState";
+import { FilterBar } from "@/components/FilterBar";
 import { Pagination } from "@/components/Pagination";
 import { PropertyCard } from "@/components/PropertyCard";
 import { getSession } from "@/lib/auth";
@@ -24,7 +26,26 @@ export default async function PropertiesPage({ searchParams }: Props) {
   }
   search.delete("page");
 
-  const query = parsePropertyQuery(new URLSearchParams(search.toString()));
+  let query;
+  try {
+    query = parsePropertyQuery(new URLSearchParams(search.toString()));
+  } catch (error) {
+    const message =
+      error instanceof ZodError ? error.issues[0]?.message ?? "Invalid filters" : "Invalid filters";
+    return (
+      <main className="max-w-7xl px-4 py-8">
+        <h1 className="text-2xl font-semibold text-[#12334a]">Homes</h1>
+        <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-6">
+          <h2 className="text-lg font-semibold text-red-800">Invalid search</h2>
+          <p className="mt-1 text-sm text-red-700">{message}</p>
+          <Link href="/properties" className="mt-4 inline-block rounded-full bg-[#2563a8] px-5 py-2.5 text-sm font-semibold text-white">
+            Reset search
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   const session = await getSession();
   await connectDB();
   const result = await getProperties(query, session?.userId ?? "");
@@ -33,6 +54,17 @@ export default async function PropertiesPage({ searchParams }: Props) {
   for (const key of ["city", "minPrice", "maxPrice", "beds", "baths", "type", "status", "sort", "q"]) {
     queryRecord[key] = first(params[key]);
   }
+  const filters = {
+    city: query.city,
+    minPrice: query.minPrice,
+    maxPrice: query.maxPrice,
+    beds: query.beds,
+    baths: query.baths,
+    type: query.type,
+    status: query.status,
+    sort: query.sort,
+    q: query.q,
+  };
 
   return (
     <main className="max-w-7xl px-4 py-8">
@@ -45,6 +77,8 @@ export default async function PropertiesPage({ searchParams }: Props) {
           {query.city ? ` in ${query.city}` : ""}
         </p>
       </div>
+
+      <FilterBar filters={filters} />
 
       {result.items.length === 0 ? (
         <EmptyState
