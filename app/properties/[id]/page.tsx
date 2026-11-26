@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Types } from "mongoose";
 import { Gallery } from "@/components/Gallery";
+import { InquiryForm } from "@/components/InquiryForm";
 import { getSession } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { getPropertyById } from "@/lib/queries";
@@ -144,9 +145,18 @@ export default async function PropertyDetailPage({
 
           <div className="rounded-xl border border-[#e2e8f0] bg-white p-5">
             <h2 className="text-sm font-semibold text-[#12334a]">Interested in this home?</h2>
-            {session ? (
+            {property.status === "sold" ? (
               <p className="mt-2 text-sm text-[#5b6b7b]">
-                Buyers can send a message to the listing agent below.
+                This property has been sold and is no longer accepting inquiries.
+              </p>
+            ) : session?.role === "buyer" ? (
+              <div className="mt-3">
+                <InquiryForm propertyId={property.id} />
+              </div>
+            ) : session ? (
+              <p className="mt-2 text-sm text-[#5b6b7b]">
+                Only buyer accounts can send inquiries. Switch to a buyer account to
+                contact this agent.
               </p>
             ) : (
               <p className="mt-2 text-sm text-[#5b6b7b]">

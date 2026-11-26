@@ -122,6 +122,23 @@ export const propertyUpdateSchema = propertyCreateSchema.partial().refine(
   { message: "Provide at least one field to update" },
 );
 
+export const inquiryQuerySchema = z.object({
+  status: z.enum(["new", "replied", "closed"]).optional(),
+  page: z.coerce.number().int().min(1).max(10000).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export function parseInquiryQuery(searchParams: URLSearchParams) {
+  const raw: Record<string, string> = {};
+  const status = searchParams.get("status");
+  const page = searchParams.get("page");
+  const limit = searchParams.get("limit");
+  if (status) raw.status = status;
+  if (page) raw.page = page;
+  if (limit) raw.limit = limit;
+  return inquiryQuerySchema.parse(raw);
+}
+
 export const inquiryCreateSchema = z.object({
   propertyId: objectIdSchema,
   message: z
